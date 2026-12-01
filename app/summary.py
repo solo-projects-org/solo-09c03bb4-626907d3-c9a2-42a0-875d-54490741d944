@@ -9,6 +9,9 @@ VOTE_A = "A"  # 投给 work_a
 VOTE_B = "B"  # 投给 work_b
 VOTE_TIE = "T"  # 同分弃权
 
+# 汇总里的三类可能结果，顺序固定，便于存储与展示。
+OUTCOME_CATEGORIES = ("a_leads", "tie", "b_leads")
+
 
 def vote_options(score_a, score_b):
     """单个评委这一票的所有可能去向，返回 {'A'/'B'/'T'} 子集。"""
@@ -93,6 +96,20 @@ def build_payload(work_a, work_b, judge_rows):
         "certain_outcome": certain,
         "message": "结果已确定，可停止催分" if decided else "结果受缺分影响，仍需催分",
     }
+
+
+def possible_categories(payload):
+    """汇总里当前仍可能出现的结果类别，按固定顺序返回（空列表表示无法比较）。
+
+    追查只比较这一集合：每类候选票型的多寡不单独算一次结论变化。
+    """
+    return [c for c in OUTCOME_CATEGORIES if payload["possible_outcomes"].get(c)]
+
+
+def flip_categories(categories):
+    """把结果类别换成相反视角：a 领先 <-> b 领先，平票不变。"""
+    swap = {"a_leads": "b_leads", "b_leads": "a_leads", "tie": "tie"}
+    return [swap[c] for c in categories]
 
 
 def flip_payload(payload):
