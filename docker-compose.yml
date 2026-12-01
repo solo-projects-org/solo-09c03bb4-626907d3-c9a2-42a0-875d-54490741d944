@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: exhibition-scores-api
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite 数据库文件位置（挂卷持久化；WAL 模式）
+      DB_PATH: /data/exhibition.db
+    volumes:
+      - scores-data:/data
+    restart: unless-stopped
+
+volumes:
+  scores-data:
